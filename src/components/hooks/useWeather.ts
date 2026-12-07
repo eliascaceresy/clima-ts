@@ -40,24 +40,33 @@ const WeatherSchema = object({
 export type WeatherType = InferOutput<typeof WeatherSchema>;
 
 const useWeather = () => {
-  const [weather, setWeather] = useState<WeatherType>({
+  const initialState = {
     name: "",
     main: {
       temp: 0,
       temp_max: 0,
       temp_min: 0,
     },
-  });
+  };
 
+  const [weather, setWeather] = useState<WeatherType>(initialState);
   const [loading, setLoading] = useState<Boolean>(false);
+  const [notFound, setNotFound] = useState<Boolean>(false);
 
   const fetchWeather = async (query: QueryType) => {
     const appID = import.meta.env.VITE_APP_ID;
+    setWeather(initialState);
+    setNotFound(false);
     setLoading(true);
 
     try {
       const geoUrl = `http://api.openweathermap.org/geo/1.0/direct?q=${query.city},${query.country}&appid=${appID}`;
       const geoResponse = await axios.get(geoUrl);
+
+      if (!geoResponse.data[0]) {
+        setNotFound(true);
+        return;
+      }
 
       const { lat, lon } = geoResponse.data[0];
       const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${appID}`;
@@ -94,6 +103,7 @@ const useWeather = () => {
   return {
     weather,
     loading,
+    notFound,
     fetchWeather,
   };
 };
