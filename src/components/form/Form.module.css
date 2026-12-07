@@ -17,6 +17,10 @@
 }
 
 .field ::placeholder {
+  color: var(--white);
+}
+
+.option {
   color: var(--gray);
 }
 
