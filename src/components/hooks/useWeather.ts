@@ -49,8 +49,11 @@ const useWeather = () => {
     },
   });
 
+  const [loading, setLoading] = useState<Boolean>(false);
+
   const fetchWeather = async (query: QueryType) => {
     const appID = import.meta.env.VITE_APP_ID;
+    setLoading(true);
 
     try {
       const geoUrl = `http://api.openweathermap.org/geo/1.0/direct?q=${query.city},${query.country}&appid=${appID}`;
@@ -83,11 +86,14 @@ const useWeather = () => {
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setLoading(false);
     }
   };
 
   return {
     weather,
+    loading,
     fetchWeather,
   };
 };
