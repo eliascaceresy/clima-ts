@@ -4,7 +4,11 @@ import styles from "./Form.module.css";
 import type { QueryType } from "../../types";
 import Alert from "../alert/Alert";
 
-const Form = () => {
+type FormPropsType = {
+  fetchWeather: (query: QueryType) => Promise<void>;
+};
+
+const Form = ({ fetchWeather }: FormPropsType) => {
   const [query, setQuery] = useState<QueryType>({
     city: "",
     country: "",
@@ -22,6 +26,8 @@ const Form = () => {
       setAlert("Todos los campos con obligatorios!");
       return;
     }
+
+    fetchWeather(query);
   };
 
   return (
