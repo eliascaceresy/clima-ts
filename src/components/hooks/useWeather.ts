@@ -2,6 +2,7 @@ import axios from "axios";
 // import { z } from "zod";
 import { object, string, number, type InferOutput, parse } from "valibot";
 import type { QueryType } from "../../types";
+import { useState } from "react";
 
 // const isWeatherResponse = (weather: unknown): weather is WeatherType => {
 //   return (
@@ -36,9 +37,18 @@ const WeatherSchema = object({
   }),
 });
 
-type Weather = InferOutput<typeof WeatherSchema>;
+export type WeatherType = InferOutput<typeof WeatherSchema>;
 
 const useWeather = () => {
+  const [weather, setWeather] = useState<WeatherType>({
+    name: "",
+    main: {
+      temp: 0,
+      temp_max: 0,
+      temp_min: 0,
+    },
+  });
+
   const fetchWeather = async (query: QueryType) => {
     const appID = import.meta.env.VITE_APP_ID;
 
@@ -69,7 +79,7 @@ const useWeather = () => {
       const { data: weatherResult } = await axios.get(weatherUrl);
       const result = parse(WeatherSchema, weatherResult);
       if (result) {
-        console.log(result.name);
+        setWeather(result);
       }
     } catch (error) {
       console.log(error);
@@ -77,6 +87,7 @@ const useWeather = () => {
   };
 
   return {
+    weather,
     fetchWeather,
   };
 };
